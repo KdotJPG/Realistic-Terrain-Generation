@@ -108,11 +108,12 @@ public final class WorldDefinitions {
                 continue;
             }
 
+            long worldseed = server.getWorldGenSettings().options().seed();
             if (stem != server.registryAccess().lookupOrThrow(Registries.LEVEL_STEM)
                 .getValue(LevelStem.OVERWORLD)) {
                 source.bindGenerationPolicies(GenerationPolicies.fromDefaults(WorldgenConfig.current()));
                 var result = resolve(server.getResourceManager(), biomes, providers);
-                source.bindPlacement(PlacementDefinitions.compile(result.definitions()), biomes);
+                source.bindPlacement(PlacementDefinitions.compile(result.definitions()), biomes, worldseed);
                 continue;
             }
 
@@ -199,7 +200,7 @@ public final class WorldDefinitions {
                 source.bindMarkers(MarkerDefinitions.resolve(result.definitions()));
                 WorldSettingsSnapshot.cache(server, resolved.tuning());
                 var attachments = nativeFeatures.resolve(result.definitions());
-                source.bindPlacement(placement, biomes);
+                source.bindPlacement(placement, biomes, worldseed);
                 ((NativeFeatureAccess) (Object) generator).rtg$attachFeatures(attachments);
                 for (String warning : result.warnings()) {
                     Rtg.LOGGER.warn("RTG definitions: {}", warning);
